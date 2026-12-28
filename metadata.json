@@ -1,0 +1,8 @@
+{
+  "name": "Malabar Haven — Guruvayoor Pilgrimage & Kerala Stays Web App",
+  "description": "Progressive web application for booking curated Guruvayoor pilgrimage packages, hotels, homestays, and private Kerala travel journeys.",
+  "permissions": [],
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

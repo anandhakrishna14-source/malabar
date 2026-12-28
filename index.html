@@ -1,0 +1,962 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="theme-color" content="#14251e"/>
+<meta name="color-scheme" content="dark light"/>
+<meta name="description" content="Progressive web application for booking curated Guruvayoor pilgrimage packages, hotels, homestays, and private Kerala travel journeys."/>
+<meta name="keywords" content="Guruvayoor, Guruvayur temple darshan, Kerala homestay, pilgrimage packages, temple timings, kshethra darshan, private vehicles"/>
+<meta name="author" content="Malabar Haven"/>
+
+<!-- Open Graph / Facebook -->
+<meta property="og:type" content="website"/>
+<meta property="og:url" content="https://malabarhaven.com/"/>
+<meta property="og:title" content="Malabar Haven — Guruvayoor Pilgrimage & Kerala Stays Web App"/>
+<meta property="og:description" content="Book curated Guruvayoor temple pilgrimage packages, luxury homestays, hotels, and private chauffeur transport across Kerala."/>
+<meta property="og:image" content="assets/temple/guruvayoor-temple.jpg"/>
+
+<!-- Twitter Cards -->
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:title" content="Malabar Haven — Guruvayoor Pilgrimage & Kerala Stays"/>
+<meta name="twitter:description" content="Curated Guruvayoor pilgrimage journeys, temple guides, homestays, and verified private vehicles."/>
+<meta name="twitter:image" content="assets/temple/guruvayoor-temple.jpg"/>
+
+<!-- PWA & Mobile Web App meta -->
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Malabar Haven"/>
+<link rel="manifest" href="manifest.webmanifest"/>
+<link rel="icon" type="image/svg+xml" href="icon.svg"/>
+<link rel="apple-touch-icon" href="icon.svg"/>
+
+<title>Malabar Haven — Guruvayoor Pilgrimage & Kerala Stays Web App</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="styles.css"/>
+
+<!-- Schema.org Structured Data -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "LodgingBusiness",
+      "@id": "https://malabarhaven.com/#lodging",
+      "name": "Malabar Haven Kerala Stays & Pilgrimage",
+      "description": "Premium Kerala homestays, hotels, and curated pilgrimage packages in Guruvayoor.",
+      "url": "https://malabarhaven.com",
+      "telephone": "+918921636256",
+      "priceRange": "₹1500 - ₹8200",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Guruvayur",
+        "addressRegion": "Kerala",
+        "postalCode": "680101",
+        "addressCountry": "IN"
+      },
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 10.5947,
+        "longitude": 76.0407
+      }
+    },
+    {
+      "@type": "TouristAttraction",
+      "name": "Guruvayur Sree Krishna Temple",
+      "description": "Historical Krishna pilgrimage shrine known as the Bhuloka Vaikunta.",
+      "publicAccess": true,
+      "isAccessibleForFree": true,
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Guruvayur",
+        "addressRegion": "Kerala",
+        "addressCountry": "IN"
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loader" class="loader">
+  <div class="loader-mark">MH</div>
+  <div class="loader-copy">
+    <span>Initializing Malabar Haven Web App</span>
+    <strong id="loadPercent">0%</strong>
+  </div>
+  <div class="loader-bar"><i id="loadBar"></i></div>
+</div>
+
+<!-- Toast Notification Container -->
+<div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+<!-- Live Guruvayur Temple Status Bar -->
+<div class="temple-status-bar" id="liveStatusBar">
+  <div class="status-inner">
+    <div class="status-badge" id="templeStatusBadge">
+      <span class="status-dot"></span>
+      <span id="templeStatusText">Checking Temple Status…</span>
+    </div>
+    <div class="status-schedule" id="templePoojaNotice">
+      <span class="ist-clock" id="istClock">--:-- IST</span>
+      <span class="current-pooja" id="currentPoojaText">Guruvayur Sree Krishna Temple Darshan</span>
+    </div>
+    <div class="status-actions">
+      <button class="status-btn" id="openDressCodeBtn">Dress Code & Guidelines</button>
+      <button class="status-btn" id="openTimingsBtn">Pooja Timings</button>
+    </div>
+  </div>
+</div>
+
+<!-- Header Navigation -->
+<header class="nav" id="nav">
+  <a href="#top" class="brand"><span class="brand-dot"></span> MALABAR HAVEN</a>
+  <nav class="nav-links">
+    <a href="#story">Our Story</a>
+    <a href="#temple">Guruvayoor</a>
+    <a href="#stays">Hotels & Stays</a>
+    <a href="#experiences">Packages</a>
+    <a href="#calculator">Trip Calculator</a>
+    <a href="#vehicles">Vehicles</a>
+    <a href="#gallery">Gallery</a>
+    <a href="#location">Location</a>
+  </nav>
+  <div class="nav-actions">
+    <button class="btn btn-small nav-book" data-open-booking>Check availability</button>
+    <button class="btn btn-small install-btn" id="installBtn" type="button" aria-label="Install Malabar Haven app">Install App ↓</button>
+    <button class="menu-btn" id="menuBtn" aria-label="Toggle navigation menu">☰</button>
+  </div>
+</header>
+
+<!-- Mobile Navigation Drawer -->
+<div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+  <div class="mobile-drawer-header">
+    <span class="brand"><span class="brand-dot"></span> MALABAR HAVEN</span>
+    <button class="drawer-close" id="drawerClose" aria-label="Close menu">✕</button>
+  </div>
+  <div class="mobile-drawer-status" id="mobileDrawerStatus">
+    <span class="status-dot"></span>
+    <span id="mobileTempleStatus">Guruvayur Temple Status</span>
+  </div>
+  <nav class="mobile-drawer-links">
+    <a href="#story" class="drawer-link">Our Story</a>
+    <a href="#temple" class="drawer-link">Guruvayoor Heritage</a>
+    <a href="#stays" class="drawer-link">Hotels & Homestays</a>
+    <a href="#experiences" class="drawer-link">Pilgrimage Packages</a>
+    <a href="#calculator" class="drawer-link">Trip Cost Calculator</a>
+    <a href="#vehicles" class="drawer-link">Private Vehicles</a>
+    <a href="#gallery" class="drawer-link">Visual Gallery</a>
+    <a href="#location" class="drawer-link">Location & Maps</a>
+  </nav>
+  <div class="mobile-drawer-cta">
+    <button class="btn full" data-open-booking>Check Availability ↗</button>
+    <button class="line-btn full" id="adminLinkDrawer">Host / Admin Portal</button>
+  </div>
+</div>
+<div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+<main id="top">
+<!-- Hero Section -->
+<section class="intro section-dark">
+  <div class="intro-noise"></div>
+  <div class="intro-inner">
+    <p class="eyebrow">KERALA HOMESTAYS · GURUVAYOOR PILGRIMAGE WEB APP</p>
+    <h1>Stay somewhere<br><em>worth exploring.</em></h1>
+    <p class="intro-lead">More than a room. Choose your hotel or homestay, add a curated Guruvayoor Kshethra Darshan experience, and let our verified hosts organize your Kerala journey.</p>
+    <div class="intro-actions">
+      <button class="btn" data-scroll-cinema>Enter the experience <span>↓</span></button>
+      <button class="text-btn" data-open-booking>Check availability ↗</button>
+      <a href="#experiences" class="btn-ghost">Explore Packages <span>↗</span></a>
+    </div>
+  </div>
+  <div class="intro-note">SCROLL TO ENTER <span>↓</span></div>
+</section>
+
+<!-- Interactive Cinematic 300-Frame Scroll Sequence -->
+<section class="cinema" id="cinema">
+  <div class="cinema-sticky">
+    <canvas id="sequenceCanvas" aria-label="Cinematic tour of the Kerala homestay"></canvas>
+    <div class="cinema-vignette"></div>
+    <div class="cinema-top">
+      <span>THE MALABAR HAVEN EXPERIENCE</span>
+      <span id="frameCounter">001 / 300</span>
+    </div>
+    <div class="cinema-copy" id="cinemaCopy">
+      <div class="cinema-copy-block active" data-start="1" data-end="58">
+        <span class="eyebrow">01 · ARRIVAL</span>
+        <h2>Arrive in<br><em>Kerala.</em></h2>
+        <p>Begin with a calm approach to your private stay, tucked amidst swaying palms and sacred serenity.</p>
+      </div>
+      <div class="cinema-copy-block" data-start="59" data-end="115">
+        <span class="eyebrow">02 · ENTER</span>
+        <h2>Step inside<br><em>your stay.</em></h2>
+        <p>Warm Kerala teakwood, soothing breeze, familiar comforts and room to slow down.</p>
+      </div>
+      <div class="cinema-copy-block" data-start="116" data-end="173">
+        <span class="eyebrow">03 · LIVE</span>
+        <h2>Make it<br><em>your own.</em></h2>
+        <p>Gather with family, rest between temple sessions, and enjoy the authentic freedom of a homely space.</p>
+      </div>
+      <div class="cinema-copy-block" data-start="174" data-end="232">
+        <span class="eyebrow">04 · REST</span>
+        <h2>Stay for<br><em>the night.</em></h2>
+        <p>Comfortable AC rooms tailored for couples, elderly parents, families and pilgrim groups.</p>
+      </div>
+      <div class="cinema-copy-block" data-start="233" data-end="270">
+        <span class="eyebrow">05 · EXPLORE</span>
+        <h2>Go beyond<br><em>the room.</em></h2>
+        <p>Guruvayurappan darshan, Mammiyoor, Punnathur Kotta elephant sanctuary and tranquil Chavakkad sunsets.</p>
+      </div>
+      <div class="cinema-copy-block" data-start="271" data-end="300">
+        <span class="eyebrow">06 · EXPERIENCE</span>
+        <h2>Stay.<br><em>Explore. Remember.</em></h2>
+        <p>Reserve room-only or bundle with chauffeur pickup, local guide and complete darshan planning.</p>
+      </div>
+    </div>
+    <div class="cinema-progress"><span></span></div>
+    <div class="cinema-hint">Scroll or swipe down to move through the stay</div>
+  </div>
+</section>
+
+<!-- Story Section -->
+<section class="story section-light" id="story">
+  <div class="section-wrap two-col">
+    <div>
+      <p class="eyebrow dark">THE NEXT GENERATION PILGRIMAGE APP</p>
+      <h2 class="display">Not just a room.<br><em>A meaningful way to experience Kerala.</em></h2>
+    </div>
+    <div class="story-text">
+      <p>Guruvayoor draws millions of devotees from around the world. Malabar Haven bridges hospitality with spiritual ease: choose verified accommodation close to the temple or nestled in peaceful greenery, then pair it with an authentic local pilgrimage plan.</p>
+      <p>From early morning Nirmalya Darshan coordination and temple attire guidance to chauffeur station pickup and customized temple circuits (Mammiyoor, Thirunavaya, Vadakkumnathan), your pilgrimage is handled with devotion and care.</p>
+      <div class="story-features-list">
+        <div class="pill-feature">✓ Real-time Temple Timings & Pooja Tracker</div>
+        <div class="pill-feature">✓ Verified Hotels & Private Homestays</div>
+        <div class="pill-feature">✓ Clean AC Transport with Local Chauffeurs</div>
+        <div class="pill-feature">✓ Direct WhatsApp Confirmation & In-App Voucher</div>
+      </div>
+      <button class="line-btn" data-open-booking>Plan my experience <span>↗</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Guruvayoor Temple & Heritage Section -->
+<section class="temple-heritage section-cream" id="temple">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">THE SACRED HEART OF GURUVAYOOR</p>
+        <h2 class="display">Guruvayoorappan.<br><em>Where devotion leads.</em></h2>
+      </div>
+      <p class="section-desc">Experience Bhuloka Vaikunta — the sacred abode of Sree Krishna. Plan your Kshethra Darshan with verified historical traditions and live pooja schedules.</p>
+    </div>
+
+    <!-- Temple Hero Feature -->
+    <div class="temple-hero-grid">
+      <div class="temple-image-card tall">
+        <img src="assets/temple/guruvayoor-temple.jpg" alt="Guruvayur Sree Krishna Temple illuminated sanctum" loading="lazy"/>
+        <span>Guruvayur Sree Krishna Temple</span>
+      </div>
+      <div class="temple-copy-card">
+        <span class="card-kicker">ANCIENT TRADITIONS & LIVING FAITH</span>
+        <h3>Guru + Vayu + Oor</h3>
+        <p>According to sacred legend, when Dwarka was submerged by the ocean, Devaguru Brihaspati (Guru) and Vayu Deva carried the consecrated idol of Lord Krishna across Bharatavarsha. Guided by Lord Shiva to the sacred banks of Rudratheertha pond, they consecrated the deity, bestowing the town its name: <strong>Guruvayoor</strong>.</p>
+        <p class="source-note">Presented as traditional temple sthala-purana / legend as documented by temple records and Kerala Tourism.</p>
+        <div class="temple-facts">
+          <div>
+            <strong>03:00 AM – 12:30 PM</strong>
+            <span>Morning Darshan & Pooja Window (Nirmalyam to Ucha Pooja)</span>
+          </div>
+          <div>
+            <strong>04:30 PM – 09:15 PM</strong>
+            <span>Evening Darshan Window (Deeparadhana to Thripuka)</span>
+          </div>
+          <div>
+            <strong>Rudratheertha</strong>
+            <span>Sacred temple pond for holy ablutions prior to darshan</span>
+          </div>
+        </div>
+        <div class="temple-action-row">
+          <button class="btn btn-small" id="viewFullTimingsBtn">View All Pooja Timings ↗</button>
+          <button class="line-btn" id="viewDressCodeBtn">Temple Dress Code ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sacred Stories Grid -->
+    <div class="temple-story-grid">
+      <article>
+        <img src="assets/temple/krishna.jpg" alt="Devotional depiction of Unnikrishna Guruvayurappan" loading="lazy"/>
+        <div>
+          <span class="card-kicker">UNNIKRISHNA</span>
+          <h3>The Little Lord</h3>
+          <p>Devotees hold deep affection for the child form of Krishna. Offerings like Palpayasam, butter, Neyvilakku (ghee lamp), and Thulabharam are offered with heartfelt prayers.</p>
+        </div>
+      </article>
+      <article>
+        <img src="assets/temple/kesavan.jpg" alt="Legendary Guruvayur Kesavan elephant heritage" loading="lazy"/>
+        <div>
+          <span class="card-kicker">ELEPHANT HERITAGE</span>
+          <h3>Punnathur Kotta & Kesavan</h3>
+          <p>Guruvayoor honors majestic temple elephants. The legendary Guruvayur Kesavan served the deity for decades. Visit the nearby 11-acre Punnathur Kotta elephant sanctuary holding over 40 revered elephants.</p>
+        </div>
+      </article>
+      <article>
+        <img src="assets/temple/chavakkad.jpg" alt="Chavakkad Beach sunset on the Kerala coast" loading="lazy"/>
+        <div>
+          <span class="card-kicker">COASTAL SERENITY</span>
+          <h3>Chavakkad Beach & Estuary</h3>
+          <p>Just 5 km west of the temple, where the river meets the Arabian Sea. Enjoy a peaceful sea breeze, golden sands, and fresh coconut water after a fulfilling day of prayers.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Highlights Section -->
+<section class="highlights section-light">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">WHY PILGRIMS CHOOSE US</p>
+        <h2 class="display">Thoughtful stays.<br><em>Effortless devotion.</em></h2>
+      </div>
+      <p class="section-desc">Designed as a complete pilgrimage assistant that eliminates queue stress, transportation worries, and accommodation uncertainty.</p>
+    </div>
+    <div class="feature-grid">
+      <article>
+        <span>01</span>
+        <h3>Curated Stays</h3>
+        <p>Switch between walking-distance temple hotels and private, serene homestays tailored to your family's pace.</p>
+      </article>
+      <article>
+        <span>02</span>
+        <h3>Darshan Guidance</h3>
+        <p>Know exact pooja hours, Nirmalyam timing, dress codes, senior citizen entry rules, and token guidance.</p>
+      </article>
+      <article>
+        <span>03</span>
+        <h3>Chauffeur & Pickup</h3>
+        <p>Reliable station / airport transfers (Kochi COK, Calicut CCJ, Thrissur station) in sanitized private AC vehicles.</p>
+      </article>
+      <article>
+        <span>04</span>
+        <h3>Direct Host Care</h3>
+        <p>Instant WhatsApp confirmation, personalized vegetarian dining advice, and zero hidden platform fees.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Accommodation (Hotels & Homestays) Section -->
+<section class="rooms section-dark" id="stays">
+  <div class="section-wrap">
+    <div class="section-head light">
+      <div>
+        <p class="eyebrow">ACCOMMODATION IN GURUVAYOOR</p>
+        <h2 class="display">Hotels & <em>homestays.</em></h2>
+      </div>
+      <p class="section-desc">Choose comfortable hotels situated steps from the temple entrances, or switch to serene private homestays with lush Kerala gardens.</p>
+    </div>
+
+    <!-- Type Switcher & Filter Controls -->
+    <div class="stay-controls-bar">
+      <div class="stay-toggle-wrap-clean">
+        <div class="stay-toggle" id="stayToggle" role="tablist" aria-label="Accommodation type">
+          <button type="button" class="stay-toggle-btn active" data-mode="hotels" role="tab" aria-selected="true">Hotels (Walking Distance)</button>
+          <button type="button" class="stay-toggle-btn" data-mode="homestays" role="tab" aria-selected="false">Private Homestays</button>
+        </div>
+      </div>
+      <div class="stay-filters" id="stayFilters">
+        <span class="filter-label">Filter:</span>
+        <button class="filter-chip active" data-filter="all">All Rooms</button>
+        <button class="filter-chip" data-filter="family">Family (3+ Guests)</button>
+        <button class="filter-chip" data-filter="budget">Under ₹3,500</button>
+        <button class="filter-chip" data-filter="premium">Premium</button>
+      </div>
+    </div>
+
+    <!-- Property Tabs -->
+    <div class="property-tabs" id="propertyTabs"></div>
+
+    <!-- Room Grid -->
+    <div class="room-grid" id="roomGrid"></div>
+  </div>
+</section>
+
+<!-- Curated Pilgrimage Packages Section -->
+<section class="experiences section-light" id="experiences">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">CURATED PILGRIMAGE EXPERIENCES</p>
+        <h2 class="display">Sacred journeys<br><em>crafted with care.</em></h2>
+      </div>
+      <p class="section-desc">Choose from 1 to 7+ day comprehensive packages combining temple darshan, guided temple circuits, chauffeur transfers, and local Kerala heritage.</p>
+    </div>
+    <div class="package-grid" id="packageGrid"></div>
+  </div>
+</section>
+
+<!-- Trip Cost Calculator & Voucher Generator Section -->
+<section class="calculator-section section-cream" id="calculator">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">TRANSPARENT ESTIMATOR</p>
+        <h2 class="display">Trip Calculator<br><em>& instant itinerary voucher.</em></h2>
+      </div>
+      <p class="section-desc">Calculate your combined stay, package, and vehicle costs with full transparency. Generate a printable travel voucher or enquiry ready for WhatsApp.</p>
+    </div>
+
+    <div class="calculator-card">
+      <div class="calc-form-grid">
+        <div class="calc-field">
+          <label for="calcProperty">Select Stay</label>
+          <select id="calcProperty"></select>
+        </div>
+        <div class="calc-field">
+          <label for="calcRoom">Select Room</label>
+          <select id="calcRoom"></select>
+        </div>
+        <div class="calc-field">
+          <label for="calcNights">Nights</label>
+          <input type="number" id="calcNights" min="1" max="30" value="2"/>
+        </div>
+        <div class="calc-field">
+          <label for="calcPackage">Add Package</label>
+          <select id="calcPackage"></select>
+        </div>
+        <div class="calc-field">
+          <label for="calcVehicle">Add Private Vehicle</label>
+          <select id="calcVehicle"></select>
+        </div>
+        <div class="calc-field">
+          <label for="calcGuests">Total Guests</label>
+          <input type="number" id="calcGuests" min="1" max="25" value="2"/>
+        </div>
+      </div>
+
+      <div class="calc-breakdown" id="calcBreakdown">
+        <!-- Injected via JavaScript -->
+      </div>
+
+      <div class="calc-actions">
+        <button class="btn" id="calcBookNowBtn">Book This Stay on WhatsApp ↗</button>
+        <button class="line-btn" id="calcGenerateVoucherBtn">Generate Itinerary Voucher 📄</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="experience-steps section-light">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">SEAMLESS PILGRIMAGE PROCESS</p>
+        <h2 class="display">How your journey<br><em>comes together.</em></h2>
+      </div>
+      <p class="section-desc">Experience genuine Kerala warmth with four simple steps from enquiry to welcoming darshan.</p>
+    </div>
+    <div class="steps-grid">
+      <article>
+        <strong>01</strong>
+        <h3>Select Your Stay</h3>
+        <p>Pick a hotel next to the temple Nada or a relaxing private homestay with garden amenities.</p>
+      </article>
+      <article>
+        <strong>02</strong>
+        <h3>Add Package & Vehicle</h3>
+        <p>Include 1–7 day Kshethra Darshan guides, airport pickups, and dedicated private AC transport.</p>
+      </article>
+      <article>
+        <strong>03</strong>
+        <h3>Instant WhatsApp Review</h3>
+        <p>Your dates, party size, and customized estimates are compiled into a clear enquiry ready to send.</p>
+      </article>
+      <article>
+        <strong>04</strong>
+        <h3>Direct Host Welcome</h3>
+        <p>Receive immediate host confirmation, room allocation, ritual schedules, and local pilgrimage assistance.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- Private Vehicles Section -->
+<section class="vehicles section-cream" id="vehicles">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">DEDICATED PRIVATE TRANSPORT</p>
+        <h2 class="display">Travel Kerala in<br><em>comfort & privacy.</em></h2>
+      </div>
+      <p class="section-desc">Avoid taxi hassles and crowded buses. Verified local chauffeurs experienced in pilgrimage routes, luggage care, and timely station connections.</p>
+    </div>
+    <div class="vehicle-grid" id="vehicleGrid"></div>
+  </div>
+</section>
+
+<!-- Visual Gallery Section -->
+<section class="gallery section-light" id="gallery">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div>
+        <p class="eyebrow dark">A GLIMPSE INSIDE MALABAR HAVEN</p>
+        <h2 class="display">The Kerala <em>ambiance.</em></h2>
+      </div>
+      <button class="line-btn" id="openGallery">Open Interactive Gallery ↗</button>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- Location Section -->
+<section class="location section-cream" id="location">
+  <div class="section-wrap location-grid">
+    <div>
+      <p class="eyebrow dark">GURUVAYOOR & ENVIRONS</p>
+      <h2 class="display">Stay near what<br><em>you came to experience.</em></h2>
+      <p class="location-copy">Located in Guruvayur, Thrissur district, Kerala. Ideal base for morning darshanam, visiting Mammiyoor Mahadeva Temple, Chamundeswari temple, Punnathur Kotta elephant camp, and the tranquil Arabian sea coast at Chavakkad.</p>
+      <div class="place-chips">
+        <span>Guruvayur Sree Krishna Temple (500m)</span>
+        <span>Mammiyoor Temple (1.2 km)</span>
+        <span>Punnathur Kotta (3 km)</span>
+        <span>Chavakkad Beach (5 km)</span>
+        <span>Thrissur Railway Station (28 km)</span>
+        <span>Cochin International Airport (78 km)</span>
+      </div>
+      <div class="location-links">
+        <a href="https://www.google.com/maps/search/?api=1&query=Guruvayur%2C%20Kerala" target="_blank" rel="noreferrer">Open in Google Maps ↗</a>
+        <a id="locationWhatsapp" href="#" target="_blank" rel="noreferrer">Ask Host on WhatsApp ↗</a>
+      </div>
+    </div>
+    <div class="map-card" role="region" aria-label="Map illustration for Guruvayoor">
+      <div class="map-lines"></div>
+      <div class="map-pin">●</div>
+      <div class="map-label">
+        <strong>Guruvayoor</strong>
+        <span>Thrissur District, Kerala, India</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Trust & Reliability Section -->
+<section class="trust section-light">
+  <div class="section-wrap">
+    <div class="trust-grid">
+      <div>
+        <span>01</span>
+        <strong>Direct & Safe Flow</strong>
+        <p>No credit card or banking data required online. Enquiries connect directly to your verified host via WhatsApp and server records.</p>
+      </div>
+      <div>
+        <span>02</span>
+        <strong>Clear Itemized Pricing</strong>
+        <p>See transparent room rates, package inclusions, and chauffeur day rates with zero hidden service commissions.</p>
+      </div>
+      <div>
+        <span>03</span>
+        <strong>Dedicated Human Support</strong>
+        <p>Personalized attention for senior citizens, traditional pooja bookings, prasadam collections, and special dietary needs.</p>
+      </div>
+      <div>
+        <span>04</span>
+        <strong>Full Offline PWA Support</strong>
+        <p>Install on your home screen to access stay details, offline temple schedules, and emergency host contacts anytime.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA Section -->
+<section class="booking-cta section-dark">
+  <div class="cta-inner">
+    <p class="eyebrow">BEGIN YOUR SACRED PILGRIMAGE</p>
+    <h2>Room only.<br><em>Or the whole Kerala day.</em></h2>
+    <p>Tell us your preferred dates, party size, package choice and transport needs. We will coordinate every detail for a seamless stay.</p>
+    <div class="cta-buttons">
+      <button class="btn light-btn" data-open-booking>Check availability on WhatsApp <span>↗</span></button>
+      <button class="btn btn-outline" id="ctaPwaInstall">Install Web App ↓</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- Footer -->
+<footer class="footer">
+  <div>
+    <a class="brand" href="#top"><span class="brand-dot"></span> MALABAR HAVEN</a>
+    <p>Kerala stays, Guruvayoor Kshethra Darshan planning & verified local chauffeur journeys.</p>
+  </div>
+  <div class="footer-links">
+    <a href="#story">Our Story</a>
+    <a href="#temple">Guruvayoor</a>
+    <a href="#stays">Hotels & Stays</a>
+    <a href="#experiences">Packages</a>
+    <a href="#calculator">Calculator</a>
+    <a href="#vehicles">Vehicles</a>
+    <a href="#gallery">Gallery</a>
+    <button id="adminLink" type="button">Admin Portal</button>
+  </div>
+  <div class="footer-bottom">
+    <span>© <span id="year"></span> Malabar Haven · Progressive Web Application</span>
+    <span>Bhuloka Vaikuntam · Stay · Explore · Devote</span>
+  </div>
+</footer>
+
+<!-- Interactive Booking Modal -->
+<div class="booking-modal" id="bookingModal" aria-hidden="true" role="dialog" aria-labelledby="bookingModalTitle">
+  <div class="modal-backdrop" data-close-booking></div>
+  <div class="modal booking-large">
+    <button class="close-btn" data-close-booking aria-label="Close booking modal">×</button>
+    
+    <div id="bookingFormView">
+      <p class="eyebrow dark">AVAILABILITY & PILGRIMAGE ENQUIRY</p>
+      <h2 id="bookingModalTitle">Build your Kerala stay.</h2>
+      <p class="modal-sub">Choose your accommodation, room, package, and optional private transport. Your complete enquiry is saved to our server and prepared for WhatsApp.</p>
+      
+      <form id="bookingForm" novalidate>
+        <div class="form-grid">
+          <label>Accommodation
+            <select name="property" id="propertySelect" required></select>
+          </label>
+          <label>Room Type
+            <select name="room" id="roomSelect" required></select>
+          </label>
+          <label>Stay Plan
+            <select name="plan" id="planSelect" required>
+              <option value="room-only">Room Only</option>
+              <option value="package">With Pilgrimage Package</option>
+            </select>
+          </label>
+          <label>Pilgrimage Package
+            <select name="package" id="packageSelect">
+              <option value="">No package</option>
+            </select>
+          </label>
+          <label>Private Vehicle
+            <select name="vehicle" id="vehicleSelect">
+              <option value="">No vehicle / Own transport</option>
+            </select>
+          </label>
+          <label>Full Name
+            <input name="name" id="bookName" placeholder="e.g. Anandha Krishna" required />
+          </label>
+          <label>WhatsApp / Phone
+            <input name="phone" id="bookPhone" placeholder="+91 98765 43210" required />
+          </label>
+          <label>Email Address
+            <input type="email" name="email" id="bookEmail" placeholder="Optional" />
+          </label>
+          <label>Total Guests
+            <input type="number" name="guests" id="bookGuests" min="1" max="30" value="2" required />
+          </label>
+          <label>Check-in Date
+            <input type="date" name="checkin" id="bookCheckin" required />
+          </label>
+          <label>Check-out Date
+            <input type="date" name="checkout" id="bookCheckout" required />
+          </label>
+        </div>
+
+        <label class="form-full-label">Special Requests / Travel Details
+          <textarea name="message" id="bookMessage" rows="3" placeholder="Flight / train arrival time, elderly guests needing wheel-chair assistance, prasadam preferences, temple darshan queries, or anything else..."></textarea>
+        </label>
+
+        <div class="selection-summary" id="selectionSummary">
+          <!-- Real-time calculation -->
+        </div>
+
+        <div class="form-submit-row">
+          <button class="btn full" type="submit" id="submitBookingBtn">
+            <span>Confirm & Send on WhatsApp ↗</span>
+          </button>
+        </div>
+        <p class="form-note">Your enquiry is securely saved. Final availability and customized pooja arrangements are confirmed directly by the host.</p>
+      </form>
+    </div>
+
+    <!-- Booking Prepared / Success View -->
+    <div class="success-view" id="bookingSuccess" hidden>
+      <div class="success-mark">✓</div>
+      <p class="eyebrow dark">ENQUIRY RECORDED SUCCESSFULLY</p>
+      <h2>Your WhatsApp enquiry is ready.</h2>
+      <p id="successText"></p>
+      
+      <div class="success-actions">
+        <a id="successWhatsapp" class="btn full" target="_blank" rel="noreferrer">Open WhatsApp & Send ↗</a>
+        <button class="btn btn-outline full" id="copyEnquiryBtn" type="button">📋 Copy Full Enquiry Text</button>
+        <button class="line-btn" id="printVoucherBtn" type="button">🖨️ Print / Save Travel Voucher</button>
+      </div>
+      <button class="text-btn modal-back" data-close-booking>Back to the site</button>
+    </div>
+  </div>
+</div>
+
+<!-- Pooja Timings Modal -->
+<div class="custom-modal" id="timingsModal" aria-hidden="true" role="dialog">
+  <div class="modal-backdrop" data-close-timings></div>
+  <div class="modal modal-medium">
+    <button class="close-btn" data-close-timings aria-label="Close modal">×</button>
+    <p class="eyebrow dark">SACRED RITUALS SCHEDULE</p>
+    <h2>Guruvayur Temple Timings</h2>
+    <p class="modal-sub">Daily pooja and darshan schedule as observed at Guruvayur Sree Krishna Temple.</p>
+    
+    <div class="timings-table-wrap">
+      <table class="timings-table">
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Pooja / Darshan Event</th>
+            <th>Significance</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>03:00 AM</strong></td>
+            <td>Nirmalya Darshanam</td>
+            <td>Most sacred darshan of the deity adorned with previous night's garlands.</td>
+          </tr>
+          <tr>
+            <td><strong>03:20 AM – 03:30 AM</strong></td>
+            <td>Thailabhishekam & Vakacharthu</td>
+            <td>Ablution with fragrant gingelly oil and herbal vaka powder.</td>
+          </tr>
+          <tr>
+            <td><strong>03:30 AM – 04:15 AM</strong></td>
+            <td>Sankhabhishekam & Alankaram</td>
+            <td>Holy conch water bathing followed by sacred flower decorations.</td>
+          </tr>
+          <tr>
+            <td><strong>04:30 AM – 06:00 AM</strong></td>
+            <td>Usha Pooja</td>
+            <td>Early morning offerings and prasadam preparation.</td>
+          </tr>
+          <tr>
+            <td><strong>06:00 AM</strong></td>
+            <td>Seeveli Procession</td>
+            <td>Caparisoned temple elephant carrying deity around the inner shrine.</td>
+          </tr>
+          <tr>
+            <td><strong>07:00 AM – 09:00 AM</strong></td>
+            <td>Pantheeradi Pooja</td>
+            <td>Morning rituals as the sun reaches specific astronomical coordinates.</td>
+          </tr>
+          <tr>
+            <td><strong>11:30 AM – 12:30 PM</strong></td>
+            <td>Ucha Pooja</td>
+            <td>Mid-day pooja followed by temple closing at 12:30 PM.</td>
+          </tr>
+          <tr>
+            <td><strong>04:30 PM</strong></td>
+            <td>Temple Reopens</td>
+            <td>Evening temple sanctum opens for evening visitors.</td>
+          </tr>
+          <tr>
+            <td><strong>06:00 PM</strong></td>
+            <td>Deeparadhana</td>
+            <td>Grand illumination of thousands of traditional brass oil lamps.</td>
+          </tr>
+          <tr>
+            <td><strong>07:30 PM – 08:15 PM</strong></td>
+            <td>Athazha Pooja</td>
+            <td>Night feast offering to the deity.</td>
+          </tr>
+          <tr>
+            <td><strong>08:45 PM</strong></td>
+            <td>Athazha Seeveli</td>
+            <td>Night elephant procession with percussion ensemble (Melam).</td>
+          </tr>
+          <tr>
+            <td><strong>09:00 PM – 09:15 PM</strong></td>
+            <td>Thripuka & Temple Closes</td>
+            <td>Sweet herbal incense offering, after which the sanctum closes until 3:00 AM.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="source-note">* Timings may slightly shift on festival days (Utsavam, Guruvayur Ekadasi, Janmashtami, and solar/lunar eclipses).</p>
+  </div>
+</div>
+
+<!-- Dress Code & Pilgrimage Guidelines Modal -->
+<div class="custom-modal" id="dressCodeModal" aria-hidden="true" role="dialog">
+  <div class="modal-backdrop" data-close-dresscode></div>
+  <div class="modal modal-medium">
+    <button class="close-btn" data-close-dresscode aria-label="Close modal">×</button>
+    <p class="eyebrow dark">TEMPLE ETIQUETTE</p>
+    <h2>Dress Code & Sacred Guidelines</h2>
+    <p class="modal-sub">Please review the mandatory Kerala temple customs prior to entering the Nalambalam.</p>
+    
+    <div class="guidelines-grid">
+      <div class="guide-box">
+        <div class="guide-icon">👔</div>
+        <h3>Men's Dress Code</h3>
+        <p><strong>Mandatory:</strong> Traditional white or off-white Mundu (Dhoti) wrapped around the waist. Upper body must remain bare (no shirts, t-shirts, or vests). Angavastram (small shoulder cloth) may be worn around shoulders.</p>
+      </div>
+      <div class="guide-box">
+        <div class="guide-icon">👗</div>
+        <h3>Women's Dress Code</h3>
+        <p><strong>Mandatory:</strong> Traditional Saree, Kerala Set-Mundu, or modest Salwar Kameez / Churidar with Dupatta. Western attire, jeans, shorts, and tight-fitting clothes are strictly forbidden inside.</p>
+      </div>
+      <div class="guide-box">
+        <div class="guide-icon">📵</div>
+        <h3>Prohibited Items</h3>
+        <p>Mobile phones, cameras, smartwatches, leather belts, footwear, and large bags are strictly disallowed inside. Secure cloakroom lockers are situated at East Nada (Kizhakke Nada).</p>
+      </div>
+      <div class="guide-box">
+        <div class="guide-icon">🪪</div>
+        <h3>Senior Citizens & Special Queues</h3>
+        <p>Designated senior citizen darshan windows operate daily (typically 04:30 PM to 06:00 PM). Ensure age verification ID is available. Devotees with infants under 6 months also receive queue priority.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Travel Voucher Modal -->
+<div class="custom-modal" id="voucherModal" aria-hidden="true" role="dialog">
+  <div class="modal-backdrop" data-close-voucher></div>
+  <div class="modal modal-voucher">
+    <button class="close-btn" data-close-voucher aria-label="Close modal">×</button>
+    <div class="voucher-card-print" id="voucherPrintArea">
+      <div class="voucher-header">
+        <div>
+          <span class="brand"><span class="brand-dot"></span> MALABAR HAVEN</span>
+          <p class="voucher-sub">Guruvayoor Pilgrimage & Kerala Stay Itinerary</p>
+        </div>
+        <div class="voucher-id-box">
+          <span class="v-label">Voucher Reference</span>
+          <strong id="vId">MH-PREVIEW</strong>
+        </div>
+      </div>
+      
+      <div class="voucher-details-grid">
+        <div>
+          <span class="v-label">Primary Guest</span>
+          <strong id="vGuestName">Guest</strong>
+        </div>
+        <div>
+          <span class="v-label">Contact / WhatsApp</span>
+          <span id="vContact">--</span>
+        </div>
+        <div>
+          <span class="v-label">Check-in</span>
+          <strong id="vCheckin">--</strong>
+        </div>
+        <div>
+          <span class="v-label">Check-out</span>
+          <strong id="vCheckout">--</strong>
+        </div>
+        <div>
+          <span class="v-label">Accommodation</span>
+          <strong id="vProperty">--</strong>
+        </div>
+        <div>
+          <span class="v-label">Room Type</span>
+          <span id="vRoom">--</span>
+        </div>
+        <div>
+          <span class="v-label">Pilgrimage Plan</span>
+          <span id="vPackage">Room Only</span>
+        </div>
+        <div>
+          <span class="v-label">Vehicle Assignment</span>
+          <span id="vVehicle">Own transport</span>
+        </div>
+      </div>
+
+      <div class="voucher-places-box" id="vPlacesBox">
+        <span class="v-label">Scheduled Darshan & Stops</span>
+        <div class="place-chips small" id="vPlacesList">
+          <span>Guruvayur Sree Krishna Temple</span>
+          <span>Mammiyoor Mahadeva Temple</span>
+        </div>
+      </div>
+
+      <div class="voucher-total-box">
+        <span>Estimated Pilgrimage & Stay Total</span>
+        <strong id="vTotal">₹0</strong>
+      </div>
+      <p class="voucher-terms">Host: Malabar Haven · Guruvayur, Kerala · Final confirmation & darshan coordination via WhatsApp (+91 89216 36256).</p>
+    </div>
+
+    <div class="voucher-actions">
+      <button class="btn" id="printVoucherAreaBtn">🖨️ Print / Save as PDF</button>
+      <button class="btn btn-outline" data-close-voucher>Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Image Lightbox -->
+<div class="lightbox" id="lightbox" aria-hidden="true" role="dialog" aria-label="Photo lightbox">
+  <button class="lightbox-close" id="lightboxClose" aria-label="Close lightbox">×</button>
+  <button class="lightbox-prev" id="lightboxPrev" aria-label="Previous image">‹</button>
+  <img id="lightboxImg" alt="Malabar Haven visual view"/>
+  <button class="lightbox-next" id="lightboxNext" aria-label="Next image">›</button>
+  <span id="lightboxCount">1 / 8</span>
+</div>
+
+<!-- Admin / Host Control Room Modal -->
+<div class="admin-modal" id="adminModal" aria-hidden="true" role="dialog">
+  <div class="modal-backdrop" data-close-admin></div>
+  <div class="admin-shell">
+    <button class="close-btn" data-close-admin aria-label="Close admin">×</button>
+    
+    <!-- Admin Login -->
+    <div class="admin-login" id="adminLogin">
+      <p class="eyebrow dark">PRIVATE HOST ACCESS</p>
+      <h2>Host Control Room</h2>
+      <p>Log in to manage guest pilgrimage enquiries, update room allocations, and adjust contact details.</p>
+      <form id="adminLoginForm">
+        <label>Email
+          <input type="email" id="adminEmail" value="admin@malabarhaven.com" required/>
+        </label>
+        <label>Password
+          <input type="password" id="adminPassword" value="MalabarGuruvayoor2026!" required/>
+        </label>
+        <button class="btn full" type="submit">Sign in to Control Room</button>
+        <p class="login-error" id="loginError"></p>
+      </form>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="adminDashboard" hidden>
+      <div class="admin-top">
+        <div>
+          <p class="eyebrow dark">CONTROL ROOM</p>
+          <h2>Stay & Pilgrimage Manager</h2>
+        </div>
+        <div class="admin-top-actions">
+          <button class="line-btn" id="exportBookingsBtn">Export CSV 📥</button>
+          <button class="text-btn" id="adminLogout">Log out</button>
+        </div>
+      </div>
+      
+      <div class="admin-tabs">
+        <button class="active" data-tab="overview">Overview</button>
+        <button data-tab="bookings">Guest Enquiries</button>
+        <button data-tab="stays">Hotels & Stays</button>
+        <button data-tab="packages">Packages</button>
+        <button data-tab="settings">Host Settings</button>
+      </div>
+      
+      <div id="adminTabOverview"></div>
+      <div id="adminTabBookings" hidden></div>
+      <div id="adminTabStays" hidden></div>
+      <div id="adminTabPackages" hidden></div>
+      <div id="adminTabSettings" hidden></div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+FIXED VERSION\n\nThe 300 cinematic frames are included in assets/sequence/ as 001.png through 300.png.\n\nOpen THIS folder in VS Code and run: python -m http.server 8000\nThen open http://localhost:8000/\n

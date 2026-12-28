@@ -1,0 +1,46 @@
+{
+  "id": "/",
+  "name": "Malabar Haven — Guruvayoor Pilgrimage & Kerala Stays",
+  "short_name": "Malabar Haven",
+  "description": "Pilgrimage planner, hotels, homestays, Kshethra Darshan packages, and private vehicles for Guruvayoor and Kerala.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14251e",
+  "theme_color": "#14251e",
+  "lang": "en",
+  "dir": "ltr",
+  "categories": ["travel", "lifestyle"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Check Availability",
+      "short_name": "Book Stay",
+      "description": "Reserve a hotel or homestay in Guruvayoor",
+      "url": "./#stays",
+      "icons": [{ "src": "icon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Temple Darshan",
+      "short_name": "Darshan Info",
+      "description": "Check Guruvayur Temple timings and pooja schedule",
+      "url": "./#temple",
+      "icons": [{ "src": "icon.svg", "sizes": "96x96" }]
+    },
+    {
+      "name": "Pilgrimage Packages",
+      "short_name": "Packages",
+      "description": "Explore 1 to 7+ day curated Kshethra journeys",
+      "url": "./#experiences",
+      "icons": [{ "src": "icon.svg", "sizes": "96x96" }]
+    }
+  ]
+}

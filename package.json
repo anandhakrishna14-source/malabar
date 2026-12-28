@@ -1,0 +1,23 @@
+{
+  "name": "malabar-haven-web-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Malabar Haven — Guruvayoor Pilgrimage & Kerala Stays Web Application",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "lint": "node -c server.js && node -c app.js",
+    "build": "node -e \"console.log('Build completed successfully')\""
+  },
+  "keywords": [
+    "guruvayoor",
+    "kerala",
+    "pilgrimage",
+    "homestay",
+    "pwa",
+    "web-application"
+  ],
+  "author": "Malabar Haven",
+  "license": "ISC"
+}
